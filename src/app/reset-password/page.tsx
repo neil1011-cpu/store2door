@@ -27,16 +27,14 @@ export default function ResetPasswordPage() {
     const router = useRouter();
 
     useEffect(() => {
-        // Only trigger session missing error if we aren't loading and there's no user at all.
-        // If there's a user, it's either an active recovery session or a forced-reset session.
         if (!isAuthLoading && !user) {
             setSessionError('Security session missing. Your recovery link may have expired or been used already.');
         }
     }, [user, isAuthLoading]);
 
     const handleUpdate = async () => {
-        if (!newPassword || newPassword.length < 8) {
-            toast({ title: "Security Alert", description: "Password must be at least 8 characters.", variant: "destructive" });
+        if (!newPassword || newPassword.length < 10) {
+            toast({ title: "Security Alert", description: "Password must be at least 10 characters.", variant: "destructive" });
             return;
         }
         if (newPassword !== confirmPassword) {
@@ -46,14 +44,17 @@ export default function ResetPasswordPage() {
 
         setIsUpdating(true);
         try {
-            // Update the password and clear the force-reset flag in one go
-            const { error } = await supabase.auth.updateUser({ 
-                password: newPassword,
-                data: { needs_password_reset: false } 
+            // Use the authoritative change-password API to ensure app_metadata.must_change_password is cleared
+            const res = await fetch('/api/auth/change-password', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ newPassword })
             });
-            
-            if (error) throw error;
 
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.message || 'Identity update failed.');
+
+            await supabase.auth.refreshSession();
             toast({ title: "Access Key Updated", description: "Your credentials have been successfully updated." });
             setIsSuccess(true);
         } catch (error: any) {
@@ -94,7 +95,7 @@ export default function ResetPasswordPage() {
         );
     }
 
-    const isForcedReset = user?.user_metadata?.needs_password_reset;
+    const isForcedReset = user?.app_metadata?.must_change_password;
 
     return (
         <div className="container mx-auto py-12 px-4 flex justify-center items-center min-h-[80vh]">
@@ -116,14 +117,16 @@ export default function ResetPasswordPage() {
                             <AlertDescription className="text-xs leading-relaxed mt-2">
                                 {sessionError}
                                 <div className="mt-4">
-                                    <Button variant="outline" className="w-full h-10 font-black uppercase text-[10px]" onClick={() => router.push('/forgot-password')}>Request New Link</Button>
+                                    <Button variant="outline" className="w-full h-10 font-black uppercase text-[10px]" asChild>
+                                        <Link href="/forgot-password">Request New Link</Link>
+                                    </Button>
                                 </div>
                             </AlertDescription>
                         </Alert>
                     ) : (
                         <div className="p-4 bg-muted/50 rounded-xl border border-dashed flex gap-4">
                             <ShieldAlert className="h-5 w-5 text-primary shrink-0" />
-                            <p className="text-[11px] font-bold leading-relaxed uppercase tracking-tight">Set a strong password to protect your global shipping registry and mailbox data.</p>
+                            <p className="text-[11px] font-bold leading-relaxed uppercase tracking-tight">Set a strong password (min 10 chars) to protect your global shipping registry and mailbox data.</p>
                         </div>
                     )}
 
@@ -146,7 +149,9 @@ export default function ResetPasswordPage() {
                             {isUpdating ? <Loader2 className="mr-2 h-6 w-6 animate-spin" /> : <CheckCircle2 className="mr-2 h-6 w-6" />} Finalize Setup
                         </Button>
                     ) : (
-                        <Button variant="ghost" onClick={() => router.push('/signin')} className="w-full h-12 font-black uppercase italic opacity-60">Return to Sign In</Button>
+                        <Button variant="ghost" asChild className="w-full h-12 font-black uppercase italic opacity-60">
+                            <Link href="/signin">Return to Sign In</Link>
+                        </Button>
                     )}
                 </CardFooter>
             </Card>

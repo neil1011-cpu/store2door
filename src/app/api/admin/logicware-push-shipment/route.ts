@@ -53,7 +53,6 @@ export async function POST(request: Request) {
                 throw new Error(`Profile ${local.profiles.email} is missing a mailbox number.`);
             }
 
-            // 1. Search by exact Email
             try {
                 const hubShipper = await client.shippers.getByEmail(localEmail);
                 if (hubShipper) {
@@ -64,11 +63,8 @@ export async function POST(request: Request) {
                         shipperId = hubShipper.id;
                     }
                 }
-            } catch (err) {
-                // Email not found or Hub error - move to list iteration
-            }
+            } catch (err) {}
 
-            // 2. Search by iterating all shippers (Fallback)
             if (!shipperId) {
                 const foundIds: string[] = [];
                 let itemsProcessed = 0;
@@ -80,13 +76,10 @@ export async function POST(request: Request) {
                         if (hubMailbox === localMailbox) {
                             foundIds.push(shipperItem.id);
                         }
-                        
                         itemsProcessed++;
-                        if (itemsProcessed >= 5000) break; // Cap at 50 pages * 100
+                        if (itemsProcessed >= 5000) break;
                     }
-                } catch (iterErr) {
-                    console.warn('[LOGICWARE_PUSH] Hub iteration interrupted:', iterErr);
-                }
+                } catch (iterErr) {}
 
                 if (foundIds.length === 1) {
                     shipperId = foundIds[0];
@@ -130,7 +123,6 @@ export async function POST(request: Request) {
 
         const mapToHubStatus = (localStatus: string): PackageStatus | null => {
             const s = (localStatus || '').toLowerCase().replace(/[_-]/g, ' ').trim();
-            // Specific string matches in priority order
             if (s === 'pre alert') return 'PreAlert';
             if (s === 'processing' || s === 'processed') return 'Processing';
             if (s.includes('received')) return 'ReceivedAtWarehouse';
@@ -145,7 +137,6 @@ export async function POST(request: Request) {
         
         if (targetHubStatus) {
             try {
-                // 1. Fetch current status from Hub to check for downgrades and semantic matches
                 const hubPkg = await client.packages.get(logicwareId);
                 const currentHubStatus = hubPkg.status;
                 
@@ -166,15 +157,8 @@ export async function POST(request: Request) {
 
                     const willUpdate = currentIndex !== -1 && targetIndex > currentIndex;
 
-                    // Debug: Verify status transition logic
-                    console.log(`[LOGICWARE_STATUS] Check: Tracking=${tracking}, Local=${local.status}, Target=${targetHubStatus}, Hub=${currentHubStatus}, MappedHub=${currentMappedStatus}, WillUpdate=${willUpdate}`);
-
                     if (willUpdate) {
-                        await client.packages.update(logicwareId, { 
-                            status: targetHubStatus
-                        });
-                        console.log(`[LOGICWARE_STATUS] status update sent for ${tracking}`);
-                        
+                        await client.packages.update(logicwareId, { status: targetHubStatus });
                         const updatedHubPkg = await client.packages.get(logicwareId);
                         statusPush = `Pushed ${targetHubStatus}; Logicware now shows ${updatedHubPkg.status}`;
                     } else {
@@ -183,7 +167,6 @@ export async function POST(request: Request) {
                 }
             } catch (updateErr: unknown) {
                 const msg = updateErr instanceof Error ? updateErr.message : String(updateErr);
-                console.error(`[LOGICWARE_PUSH] Hub state transition check failed for ${tracking}: ${msg}`);
                 statusPush = `Failed: ${msg}`;
             }
         } else {
@@ -200,7 +183,6 @@ export async function POST(request: Request) {
 
     } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
-        console.error('[LOGICWARE_PUSH] FATAL:', msg);
         return NextResponse.json({ message: msg }, { status: 500 });
     }
 }

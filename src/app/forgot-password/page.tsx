@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Loader2, ArrowLeft, Mail, ShieldAlert, AlertCircle } from 'lucide-react';
 import { useSupabase } from '@/components/supabase-provider';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -23,7 +23,14 @@ export default function ForgotPasswordPage() {
   const { supabase } = useSupabase();
   const [loading, setLoading] = useState(false);
   const [isSent, setIsSent] = useState(false);
-  const [rateLimited, setRateLimited] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
+
+  useEffect(() => {
+    if (cooldown > 0) {
+      const timer = setTimeout(() => setCooldown(cooldown - 1), 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [cooldown]);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -32,26 +39,18 @@ export default function ForgotPasswordPage() {
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     setLoading(true);
-    setRateLimited(false);
     try {
-        // AUTH_FIX: Use absolute browser origin to prevent build-time localhost leakage.
-        // This ensures Supabase receives the correct production domain for the PKCE redirect.
         const redirectTo = `${window.location.origin}/auth/callback`;
         
         const { error } = await supabase.auth.resetPasswordForEmail(values.email, {
             redirectTo
         });
 
-        if (error) {
-            if (error.status === 429 || error.message.toLowerCase().includes('rate limit')) {
-                setRateLimited(true);
-                throw new Error("Supabase security limit reached.");
-            }
-            throw error;
-        }
+        if (error) throw error;
 
-        toast({ title: 'Link Dispatched', description: 'Check your inbox for security instructions.' });
         setIsSent(true);
+        setCooldown(60);
+        toast({ title: 'Request Processed', description: 'If that email has an account, a reset link has been sent.' });
     } catch (error: any) {
         toast({ 
             title: 'Request Denied', 
@@ -72,16 +71,6 @@ export default function ForgotPasswordPage() {
             <CardDescription className="font-bold text-[10px] uppercase tracking-widest text-muted-foreground">Request access key restoration.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
-          {rateLimited && (
-            <Alert variant="destructive" className="bg-destructive/5 border-dashed">
-                <AlertCircle className="h-4 w-4" />
-                <AlertTitle className="text-xs font-black uppercase">Email Rate Limit</AlertTitle>
-                <AlertDescription className="text-[10px] leading-relaxed mt-1">
-                    Supabase allows only one authentication email per hour per user by default. Adjust the "Rate Limit" in your Supabase Auth settings to unblock testing.
-                </AlertDescription>
-            </Alert>
-          )}
-
           {!isSent ? (
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
@@ -92,8 +81,8 @@ export default function ForgotPasswordPage() {
                       <FormMessage />
                     </FormItem>
                 )}/>
-                <Button type="submit" size="lg" className="w-full h-14 text-lg font-black uppercase italic shadow-xl" disabled={loading}>
-                   {loading ? <><Loader2 className="mr-2 h-6 w-6 animate-spin" /> Authorizing...</> : 'Dispatch Reset Link'}
+                <Button type="submit" size="lg" className="w-full h-14 text-lg font-black uppercase italic shadow-xl" disabled={loading || cooldown > 0}>
+                   {loading ? <><Loader2 className="mr-2 h-6 w-6 animate-spin" /> Authorizing...</> : cooldown > 0 ? `Wait ${cooldown}s` : 'Dispatch Reset Link'}
                 </Button>
               </form>
             </Form>
@@ -102,9 +91,14 @@ export default function ForgotPasswordPage() {
                <div className="bg-green-50 border-2 border-dashed border-green-200 p-6 rounded-2xl">
                  <ShieldAlert className="h-10 w-10 text-green-600 mx-auto mb-4" />
                  <p className="text-sm font-bold uppercase tracking-tight text-green-800">Dispatch Successful</p>
-                 <p className="text-xs text-green-700/70 font-medium leading-relaxed mt-2">Follow the link in your email to define your new access key.</p>
+                 <p className="text-xs text-green-700/70 font-medium leading-relaxed mt-2">If that email has an account, a reset link has been sent. Follow the instructions to define your new access key.</p>
                </div>
-               <Button variant="outline" className="w-full h-12 font-black uppercase italic border-2" asChild><Link href="/signin">Return to Sign In</Link></Button>
+               <div className="space-y-3">
+                 <Button variant="outline" className="w-full h-12 font-black uppercase italic border-2" asChild><Link href="/signin">Return to Sign In</Link></Button>
+                 <Button variant="ghost" className="w-full text-xs font-bold uppercase" onClick={() => setIsSent(false)} disabled={cooldown > 0}>
+                   {cooldown > 0 ? `Resend in ${cooldown}s` : 'Try another email'}
+                 </Button>
+               </div>
             </div>
           )}
           <div className="pt-6 text-center border-t border-dashed"><Link href="/signin" className="text-xs font-bold text-primary hover:underline uppercase tracking-widest flex items-center justify-center gap-2"><ArrowLeft className="h-3 w-3" /> Back to Secure Entry</Link></div>

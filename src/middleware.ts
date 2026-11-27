@@ -5,7 +5,7 @@ export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // 1. Webhook and Static Asset Bypass
-  if (pathname.startsWith('/api/webhooks/')) {
+  if (pathname.startsWith('/api/webhooks/') || pathname.startsWith('/_next/') || pathname.includes('/favicon.ico')) {
     return NextResponse.next();
   }
 
@@ -47,12 +47,14 @@ export async function middleware(request: NextRequest) {
     // 2. Enforce Password Change Protocol
     if (user?.app_metadata?.must_change_password) {
         const isChangePasswordPage = pathname === '/change-password';
+        const isResetPasswordPage = pathname === '/reset-password';
+        const isForgotPasswordPage = pathname === '/forgot-password';
         const isChangePasswordApi = pathname === '/api/auth/change-password';
         const isAuthCallback = pathname.startsWith('/auth/');
         const isSignOut = pathname === '/signin' || pathname === '/';
 
         // Do not redirect for authorized recovery routes or the reset interface itself
-        if (!isChangePasswordPage && !isChangePasswordApi && !isAuthCallback && !isSignOut) {
+        if (!isChangePasswordPage && !isResetPasswordPage && !isForgotPasswordPage && !isChangePasswordApi && !isAuthCallback && !isSignOut) {
             return NextResponse.redirect(new URL('/change-password', request.url));
         }
     }
