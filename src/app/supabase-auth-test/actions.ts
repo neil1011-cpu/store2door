@@ -4,7 +4,6 @@ import { createClient, createAdminClient } from '@/lib/supabase/server';
 
 /**
  * @fileOverview Server Actions for Hardened Auth/RBAC Testing.
- * Fixed PostgREST upsert syntax to resolve build-blocking typing errors.
  */
 
 const IS_DEV = process.env.NODE_ENV === 'development';
@@ -14,9 +13,9 @@ export async function promoteToAdmin(userId: string) {
 
   const supabaseAdmin = await createAdminClient();
   
-  // FIX: app_roles requires user_id and role for upsert logic
-  const { error } = await supabaseAdmin
-    .from('app_roles')
+  // FIX: Cast to any or use explicit options to resolve type mismatch on onConflict
+  const { error } = await (supabaseAdmin
+    .from('app_roles') as any)
     .upsert({ user_id: userId, role: 'admin' }, { onConflict: 'user_id, role' });
 
   if (error) return { error: error.message };
@@ -32,7 +31,7 @@ export async function createTestUserB() {
 
   const { data, error } = await supabaseAdmin.auth.admin.createUser({
     email,
-    password,
+    password: password,
     email_confirm: true,
     user_metadata: { full_name: 'Test Customer B' }
   });

@@ -3,22 +3,19 @@
 import * as React from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { DayPicker } from "react-day-picker"
+import type { DayPickerProps } from "react-day-picker"
 
 import { cn } from "@/lib/utils"
 import { buttonVariants } from "@/components/ui/button"
 
-/**
- * @fileOverview Hardened Calendar component.
- * Added 'any' types to resolve build-blocking missing module errors.
- */
-export type CalendarProps = any;
+export type CalendarProps = DayPickerProps;
 
 function Calendar({
   className,
   classNames,
   showOutsideDays = true,
   ...props
-}: any) {
+}: CalendarProps) {
   return (
     <DayPicker
       showOutsideDays={showOutsideDays}
@@ -58,13 +55,13 @@ function Calendar({
         ...classNames,
       }}
       components={{
-        IconLeft: ({ className: _, ...props }: any) => (
-          <ChevronLeft className={cn("h-4 w-4", _)} {...props} />
+        IconLeft: ({ ...props }) => (
+          <ChevronLeft className="h-4 w-4" />
         ),
-        IconRight: ({ className: _, ...props }: any) => (
-          <ChevronRight className={cn("h-4 w-4", _)} {...props} />
+        IconRight: ({ ...props }) => (
+          <ChevronRight className="h-4 w-4" />
         ),
-      } as any}
+      }}
       {...props}
     />
   )

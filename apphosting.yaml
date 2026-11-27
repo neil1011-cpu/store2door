@@ -25,3 +25,5 @@ secrets:
     secret: google_genai_api_key
   - variable: LOGICWARE_API_KEY
     secret: logicware_api_key
+  - variable: DEFAULT_RESET_PASSWORD
+    secret: default_reset_password

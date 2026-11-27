@@ -41,7 +41,20 @@ export async function middleware(request: NextRequest) {
   );
 
   try {
-    await supabase.auth.getUser();
+    const { data: { user } } = await supabase.auth.getUser();
+
+    // Enforce Password Change
+    if (user?.user_metadata?.must_change_password) {
+        const isChangePasswordPage = pathname === '/change-password';
+        const isAuthCallback = pathname.startsWith('/auth/');
+        const isApiCall = pathname.startsWith('/api/');
+        
+        // Allow the user to visit the change password page, auth callbacks, or API routes
+        // Everything else redirects to /change-password
+        if (!isChangePasswordPage && !isAuthCallback && !isApiCall) {
+            return NextResponse.redirect(new URL('/change-password', request.url));
+        }
+    }
   } catch (e) {
     console.error('[MIDDLEWARE_AUTH_REFRESH_ERROR]', e);
   }

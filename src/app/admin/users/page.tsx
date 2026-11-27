@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { PlusCircle, Loader2, UserPlus, ShieldCheck, AlertCircle, MailCheck, Database, ArrowRight, RefreshCcw, Zap, Search, Mail, CheckCircle2 } from 'lucide-react';
+import { PlusCircle, Loader2, UserPlus, ShieldCheck, AlertCircle, MailCheck, Database, ArrowRight, RefreshCcw, Zap, Search, Mail, CheckCircle2, Lock } from 'lucide-react';
 import { useSupabase } from '@/components/supabase-provider';
 import Link from 'next/link';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, DialogClose } from '@/components/ui/dialog';
@@ -30,6 +30,13 @@ export default function UsersPage() {
   // Selection State
   const [selectedUserIds, setSelectedUserIds] = useState<Set<string>>(new Set());
   const [isBulkProcessing, setIsBulkProcessing] = useState(false);
+
+  // Mass Reset State
+  const [isResetOpen, setIsResetOpen] = useState(false);
+  const [resetStage, setResetStage] = useState<'IDLE' | 'DRY_RUN' | 'CONFIRM'>('IDLE');
+  const [dryRunData, setDryRunData] = useState<{ count: number; affectedEmails: string[] } | null>(null);
+  const [isResetting, setIsResetting] = useState(false);
+  const [confirmText, setConfirmText] = useState('');
 
   const [newUser, setNewUser] = useState({
     firstName: '',
@@ -171,6 +178,51 @@ export default function UsersPage() {
       }
   };
 
+  const runResetDryRun = async () => {
+    setIsResetting(true);
+    try {
+        const res = await fetch('/api/admin/reset-all-passwords', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ dryRun: true })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Dry run failed');
+        setDryRunData(data);
+        setResetStage('CONFIRM');
+    } catch (e: any) {
+        toast({ title: "Reset Error", description: e.message, variant: "destructive" });
+    } finally {
+        setIsResetting(false);
+    }
+  };
+
+  const runFinalReset = async () => {
+    if (confirmText !== 'RESET') return;
+    setIsResetting(true);
+    try {
+        const res = await fetch('/api/admin/reset-all-passwords', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ confirm: 'RESET' })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Reset failed');
+
+        toast({ 
+            title: "Mass Reset Complete", 
+            description: `Successfully reset ${data.successCount} passwords. ${data.failedIds.length} errors.` 
+        });
+        setIsResetOpen(false);
+        setResetStage('IDLE');
+        setConfirmText('');
+    } catch (e: any) {
+        toast({ title: "Reset Error", description: e.message, variant: "destructive" });
+    } finally {
+        setIsResetting(false);
+    }
+  };
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -180,6 +232,64 @@ export default function UsersPage() {
         </div>
         
         <div className="flex flex-wrap gap-2">
+            <Dialog open={isResetOpen} onOpenChange={setIsResetOpen}>
+                <DialogTrigger asChild>
+                    <Button variant="outline" className="font-bold border-2 text-red-600 hover:bg-red-50 border-red-100">
+                        <Lock className="mr-2 h-4 w-4" /> Mass Reset Passwords
+                    </Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-md">
+                    <DialogHeader>
+                        <DialogTitle className="text-2xl font-black italic uppercase tracking-tighter text-center">Security Re-Protocol</DialogTitle>
+                        <DialogDescription className="font-bold text-[10px] uppercase tracking-widest text-center">Reset all non-admin passwords</DialogDescription>
+                    </DialogHeader>
+                    
+                    <div className="py-6 space-y-6">
+                        {resetStage === 'IDLE' && (
+                            <div className="space-y-4">
+                                <Alert variant="destructive" className="bg-red-50 border-red-200">
+                                    <AlertCircle className="h-4 w-4" />
+                                    <AlertTitle className="text-xs font-black uppercase">Critical Operation</AlertTitle>
+                                    <AlertDescription className="text-xs font-medium leading-relaxed mt-1">
+                                        This will immediately invalidate current passwords for ALL customer accounts. They will be forced to choose a new password at next login.
+                                    </AlertDescription>
+                                </Alert>
+                                <Button onClick={runResetDryRun} disabled={isResetting} className="w-full h-14 font-black uppercase italic shadow-lg">
+                                    {isResetting ? <Loader2 className="animate-spin" /> : "Initiate Dry Run Analysis"}
+                                </Button>
+                            </div>
+                        )}
+
+                        {resetStage === 'CONFIRM' && dryRunData && (
+                            <div className="space-y-6">
+                                <div className="p-6 rounded-2xl bg-muted/30 border-2 border-dashed text-center">
+                                    <p className="text-[10px] font-black uppercase opacity-60 mb-1">Users to be Affected</p>
+                                    <p className="text-4xl font-black italic tracking-tighter text-primary">{dryRunData.count}</p>
+                                    <p className="text-[9px] font-bold text-muted-foreground mt-2 uppercase">Admins and staff are protected and excluded.</p>
+                                </div>
+
+                                <div className="space-y-3">
+                                    <Label className="text-[10px] font-black uppercase opacity-60">Type 'RESET' to authorize</Label>
+                                    <Input 
+                                        placeholder="RESET" 
+                                        value={confirmText} 
+                                        onChange={e => setConfirmText(e.target.value)} 
+                                        className="h-12 border-2 text-center font-black tracking-widest uppercase"
+                                    />
+                                </div>
+
+                                <div className="flex gap-3">
+                                    <Button variant="outline" onClick={() => setResetStage('IDLE')} className="flex-1 h-14 font-bold uppercase">Back</Button>
+                                    <Button onClick={runFinalReset} disabled={isResetting || confirmText !== 'RESET'} className="flex-[2] h-14 bg-red-600 hover:bg-red-700 text-white font-black uppercase italic shadow-xl">
+                                        {isResetting ? <Loader2 className="animate-spin" /> : <ShieldCheck className="mr-2 h-5 w-5" />} Execute Protocol
+                                    </Button>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </DialogContent>
+            </Dialog>
+
             {selectedUserIds.size > 0 && (
                 <div className="flex items-center gap-2 mr-2 bg-primary/5 p-1 rounded-lg border-2 border-primary/20 animate-in fade-in slide-in-from-right-4">
                     <Badge className="font-black italic ml-2">{selectedUserIds.size} SELECTED</Badge>
@@ -260,7 +370,7 @@ export default function UsersPage() {
                                     </Label>
                                     <p className="text-[9px] text-muted-foreground uppercase font-bold">Dispatch Reset Email Immediately</p>
                                 </div>
-                                <Switch checked={newUser.sendWelcomeEmail} onCheckedChange={checked => setNewUser({...newUser, sendWelcomeEmail: checked})} />
+                                < Switch checked={newUser.sendWelcomeEmail} onCheckedChange={checked => setNewUser({...newUser, sendWelcomeEmail: checked})} />
                             </div>
 
                             <div className="flex items-center justify-between p-4 bg-muted/30 rounded-xl border-2 border-dashed">
