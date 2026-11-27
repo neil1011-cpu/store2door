@@ -191,7 +191,7 @@ export async function POST(request: Request) {
         const finalContents = incomingDesc || (existingShipment?.contents || existingPreAlert?.contents || 'Hub Update');
 
         // 5. REGISTRY UPDATE
-        const isPreAlertEvent = (rawStatus.toLowerCase().includes('pre-alert') || rawStatus.toLowerCase().includes('pending'));
+        const isPreAlertEvent = ((rawStatus.toLowerCase().includes('pre-alert') || rawStatus.toLowerCase().includes('prealert')) || rawStatus.toLowerCase().includes('pending'));
         
         if (isPreAlertEvent && !existingShipment) {
             const { error: upsertErr } = await adminClient.from('pre_alerts').upsert({
