@@ -11,6 +11,8 @@ env:
     value: https://fromstore2door.com
   - variable: LOGICWARE_BASE_URL
     value: https://from-store-to-door-api.logicware.app
+  - variable: DEFAULT_RESET_PASSWORD
+    secret: default_reset_password
 
 # Define secrets here to make them available to your application.
 # You must also create these secrets in the Firebase Console / Secret Manager.
@@ -25,5 +27,3 @@ secrets:
     secret: google_genai_api_key
   - variable: LOGICWARE_API_KEY
     secret: logicware_api_key
-  - variable: DEFAULT_RESET_PASSWORD
-    secret: default_reset_password

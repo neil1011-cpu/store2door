@@ -21,8 +21,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ message: 'Access Denied' }, { status: 403 });
     }
 
-    const body = await request.json();
-    const { dryRun, confirm } = body;
+    const body = await request.json().catch(() => ({}));
+    const { dryRun, confirm, emails } = body;
 
     const defaultPassword = process.env.DEFAULT_RESET_PASSWORD;
     if (!defaultPassword && !dryRun) {
@@ -42,7 +42,18 @@ export async function POST(request: Request) {
     const { data: profiles, error: pError } = await adminClient.from('profiles').select('id, email');
     if (pError) throw pError;
 
-    const targets = (profiles || []).filter(p => !excludedIds.has(p.id) && p.email !== 'admin@neilussolutions.com');
+    // 3. Filter Targets
+    const targets = (profiles || []).filter(p => {
+        const isExcluded = excludedIds.has(p.id) || p.email === 'admin@neilussolutions.com';
+        if (isExcluded) return false;
+        
+        // If specific emails provided, limit to those
+        if (emails && Array.isArray(emails) && !emails.includes(p.email)) {
+            return false;
+        }
+        
+        return true;
+    });
 
     if (dryRun) {
       return NextResponse.json({
@@ -57,7 +68,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ message: 'Confirmation required.' }, { status: 400 });
     }
 
-    // 3. Process Resets in batches
+    // 4. Process Resets in batches
     const results = {
       successCount: 0,
       failedIds: [] as string[]
@@ -69,13 +80,16 @@ export async function POST(request: Request) {
       
       await Promise.all(batch.map(async (target) => {
         try {
-          await adminClient.auth.admin.updateUserById(target.id, {
+          const { error: updateError } = await adminClient.auth.admin.updateUserById(target.id, {
             password: defaultPassword,
-            user_metadata: { must_change_password: true }
+            app_metadata: { must_change_password: true }
           });
-          // supabase.auth.admin.signOut doesn't support forcing signout of all sessions by ID easily in v2 without iterate sessions
-          // but we can revoke refreshtokens if needed. metadata check is the primary enforcement.
-          results.successCount++;
+          
+          if (updateError) {
+              results.failedIds.push(target.id);
+          } else {
+              results.successCount++;
+          }
         } catch (err) {
           results.failedIds.push(target.id);
         }
@@ -87,15 +101,16 @@ export async function POST(request: Request) {
       }
     }
 
-    // 4. Final Audit Log
+    // 5. Final Audit Log
     await adminClient.from('system_logs').insert({
       log_type: 'bulk_password_reset',
-      description: `Mass reset executed by ${caller.email}. Success: ${results.successCount}, Failed: ${results.failedIds.length}`,
+      description: `Mass reset executed by ${caller.email}. Target Count: ${targets.length}, Success: ${results.successCount}, Failed: ${results.failedIds.length}`,
       actor_id: caller.id,
       metadata: { 
         totalAttempted: targets.length,
         success: results.successCount,
-        failedCount: results.failedIds.length
+        failedCount: results.failedIds.length,
+        filteredByEmails: !!emails
       }
     });
 

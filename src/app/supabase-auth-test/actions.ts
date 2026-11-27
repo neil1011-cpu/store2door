@@ -13,9 +13,8 @@ export async function promoteToAdmin(userId: string) {
 
   const supabaseAdmin = await createAdminClient();
   
-  // FIX: Cast to any or use explicit options to resolve type mismatch on onConflict
-  const { error } = await (supabaseAdmin
-    .from('app_roles') as any)
+  const { error } = await supabaseAdmin
+    .from('app_roles')
     .upsert({ user_id: userId, role: 'admin' }, { onConflict: 'user_id, role' });
 
   if (error) return { error: error.message };

@@ -12,7 +12,7 @@ import { useRouter } from 'next/navigation';
 
 /**
  * @fileOverview Forced Password Change Interface.
- * Requirement: Min 10 characters, must differ from default.
+ * Requirement: Min 10 characters, must differ from system default.
  */
 export default function ChangePasswordPage() {
     const [password, setPassword] = useState('');
@@ -34,16 +34,23 @@ export default function ChangePasswordPage() {
 
         setIsUpdating(true);
         try {
-            // Update user password and clear the flag
-            const { error } = await supabase.auth.updateUser({
-                password: password,
-                data: { must_change_password: false }
+            const res = await fetch('/api/auth/change-password', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ newPassword: password })
             });
 
-            if (error) throw error;
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.message || 'Identity update failed.');
+
+            // Refresh local session to update app_metadata cache
+            await supabase.auth.refreshSession();
 
             toast({ title: "Security Updated", description: "Your account is now secured." });
-            router.replace('/account');
+            
+            // Redirect to dashboard
+            router.push('/account');
+            router.refresh();
         } catch (error: any) {
             toast({ title: "Update Failed", description: error.message, variant: "destructive" });
         } finally {
@@ -69,7 +76,7 @@ export default function ChangePasswordPage() {
                     <div className="p-4 bg-muted/50 rounded-xl border border-dashed flex gap-4">
                         <ShieldAlert className="h-5 w-5 text-primary shrink-0" />
                         <p className="text-[11px] font-bold leading-relaxed uppercase tracking-tight">
-                            Define a new access key (Min 10 characters). This must be unique and different from your previous password.
+                            Define a new access key (Min 10 characters). This must be unique and different from the default password.
                         </p>
                     </div>
 
