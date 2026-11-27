@@ -46,6 +46,11 @@ export default function SupabaseProvider({ children }: { children: React.ReactNo
     } = supabase.auth.onAuthStateChange((event, session) => {
       setUser(session?.user ?? null);
       setIsLoading(false);
+      
+      if (event === 'PASSWORD_RECOVERY') {
+        router.replace('/reset-password');
+      }
+
       if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') {
         router.refresh();
       }
@@ -82,7 +87,6 @@ export default function SupabaseProvider({ children }: { children: React.ReactNo
     );
   }
 
-  // Optimized hydration: Render children immediately to prevent blank white screen in Studio preview.
   return (
     <Context.Provider value={{ supabase, user, isLoading }}>
       {children}
