@@ -5,7 +5,7 @@ export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // 1. Webhook and Static Asset Bypass
-  if (pathname.startsWith('/api/webhooks/') || pathname.startsWith('/_next/') || pathname.includes('/favicon.ico')) {
+  if (pathname.startsWith('/api/webhooks/') || pathname.startsWith('/_next/') || pathname.includes('/favicon.ico') || pathname === '/sw.js' || pathname === '/offline.html' || pathname === '/manifest.webmanifest') {
     return NextResponse.next();
   }
 
