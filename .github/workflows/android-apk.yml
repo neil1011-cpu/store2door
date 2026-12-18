@@ -2,6 +2,10 @@ name: Build Android test app
 
 on:
   workflow_dispatch:
+    inputs:
+      app_url:
+        description: Web address where the app is deployed (e.g. https://your-backend.hosted.app)
+        required: true
 
 jobs:
   apk:
@@ -18,6 +22,8 @@ jobs:
           java-version: 21
       - run: npm ci
       - run: npx cap sync android
+        env:
+          APP_URL: ${{ inputs.app_url }}
       - run: ./gradlew assembleDebug
         working-directory: android
       - uses: actions/upload-artifact@v4
