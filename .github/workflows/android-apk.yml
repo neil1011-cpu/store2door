@@ -5,7 +5,8 @@ on:
     inputs:
       app_url:
         description: Web address where the app is deployed (e.g. https://your-backend.hosted.app)
-        required: true
+        required: false
+        default: https://studio--swiftroute-3230b.us-central1.hosted.app
 
 jobs:
   apk:
