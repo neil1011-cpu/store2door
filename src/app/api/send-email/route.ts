@@ -5,14 +5,28 @@ import { getSiteOrigin } from '@/lib/utils';
 
 /**
  * @fileOverview Production Email Dispatcher.
- * Refactored to use the centralized EmailService and System Registry.
- * Includes automated compliance footer with unsubscribe and physical address.
+ * Refactored to handle multipart/form-data for attachments.
+ * Includes automated compliance footer and audit logging.
  */
 
 export async function POST(request: Request) {
     try {
-        const body = await request.json();
-        const { to, subject, body: emailBody, recipientName } = body;
+        const formData = await request.formData();
+        
+        const to = formData.get('to') as string;
+        const subject = formData.get('subject') as string;
+        const emailBody = formData.get('body') as string;
+        const recipientName = formData.get('recipientName') as string;
+        
+        // Extract attachments
+        const files = formData.getAll('attachments') as File[];
+        const attachments = await Promise.all(
+            files.map(async (file) => ({
+                filename: file.name,
+                content: Buffer.from(await file.arrayBuffer()),
+                contentType: file.type
+            }))
+        );
 
         const adminClient = await createAdminClient();
 
@@ -45,7 +59,7 @@ ${origin}/account/profile
         if (!config?.host || !config?.user || !config?.pass) {
             console.warn('[EMAIL API] SMTP unconfigured. Audit logging simulation.');
             await adminClient.from('sent_emails').insert({
-                recipient_email: Array.isArray(to) ? to.join(', ') : to,
+                recipient_email: to,
                 recipient_name: recipientName,
                 subject,
                 body_content: finalBody,
@@ -55,11 +69,14 @@ ${origin}/account/profile
         }
 
         // 3. Dispatch
-        await sendAppEmail(config, to, subject, finalBody);
+        // If 'to' is a comma-separated string from bulk selection, handle appropriately
+        const recipientList = to.includes(',') ? to.split(',').map(e => e.trim()) : to;
+        
+        await sendAppEmail(config, recipientList, subject, finalBody, attachments);
 
         // 4. Log Audit
         await adminClient.from('sent_emails').insert({
-            recipient_email: Array.isArray(to) ? to.join(', ') : to,
+            recipient_email: to,
             recipient_name: recipientName,
             subject,
             body_content: finalBody,

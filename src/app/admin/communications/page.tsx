@@ -9,7 +9,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Loader2, Send, History, PlusCircle, AlertCircle, CheckCircle2, Eye, Mail, User, Trash2 } from 'lucide-react';
+import { ArrowLeft, Loader2, Send, History, PlusCircle, AlertCircle, CheckCircle2, Eye, Mail, User, Trash2, Paperclip, X, FileText } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { Textarea } from '@/components/ui/textarea';
@@ -33,6 +33,7 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useSupabase } from '@/components/supabase-provider';
+import { cn } from '@/lib/utils';
 
 type SentEmail = {
     id: string;
@@ -44,6 +45,8 @@ type SentEmail = {
     sent_at: string;
 };
 
+const MAX_ATTACHMENT_SIZE = 1024 * 1024 * 1024; // 1 GB
+
 export default function CommunicationsPage() {
     const { toast } = useToast();
     const { supabase } = useSupabase();
@@ -53,6 +56,7 @@ export default function CommunicationsPage() {
     const [customEmail, setCustomEmail] = useState('');
     const [composeSubject, setComposeSubject] = useState('');
     const [composeBody, setComposeBody] = useState('');
+    const [attachments, setAttachments] = useState<File[]>([]);
     const [isComposing, setIsComposing] = useState(false);
     
     const [users, setUsers] = useState<any[]>([]);
@@ -84,15 +88,39 @@ export default function CommunicationsPage() {
         }
     };
 
+    const totalAttachmentSize = useMemo(() => {
+        return attachments.reduce((sum, file) => sum + file.size, 0);
+    }, [attachments]);
+
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const files = Array.from(e.target.files || []);
+        const newTotalSize = totalAttachmentSize + files.reduce((sum, f) => sum + f.size, 0);
+
+        if (newTotalSize > MAX_ATTACHMENT_SIZE) {
+            toast({ 
+                title: "Limit Exceeded", 
+                description: "Total attachment size cannot exceed 1 GB.", 
+                variant: "destructive" 
+            });
+            return;
+        }
+
+        setAttachments(prev => [...prev, ...files]);
+    };
+
+    const removeAttachment = (index: number) => {
+        setAttachments(prev => prev.filter((_, i) => i !== index));
+    };
+
     const handleComposeEmail = async () => {
         const isBulkSend = composeRecipient === 'all';
         const isCustomEmail = composeRecipient === 'custom';
 
-        let emailTarget: string | string[] = '';
+        let emailTarget = '';
         let recipientName = '';
 
         if (isBulkSend) {
-          emailTarget = users.map(u => u.email);
+          emailTarget = users.map(u => u.email).join(', ');
           recipientName = 'All Users';
         } else if (isCustomEmail) {
             if (!customEmail.trim()) {
@@ -117,15 +145,19 @@ export default function CommunicationsPage() {
         setIsComposing(true);
         
         try {
+            const formData = new FormData();
+            formData.append('to', emailTarget);
+            formData.append('subject', composeSubject);
+            formData.append('body', composeBody);
+            formData.append('recipientName', recipientName);
+            
+            attachments.forEach(file => {
+                formData.append('attachments', file);
+            });
+
             const response = await fetch('/api/send-email', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    to: emailTarget,
-                    subject: composeSubject,
-                    body: composeBody,
-                    recipientName: recipientName
-                }),
+                body: formData,
             });
 
             const data = await response.json();
@@ -145,6 +177,7 @@ export default function CommunicationsPage() {
             setCustomEmail('');
             setComposeSubject('');
             setComposeBody('');
+            setAttachments([]);
             fetchData(); // Refresh history
         } catch (error: any) {
              toast({ title: 'Dispatch Error', description: error.message, variant: 'destructive' });
@@ -223,6 +256,41 @@ export default function CommunicationsPage() {
                      <div className="space-y-2">
                         <Label className="text-[10px] font-bold uppercase opacity-60">Message Content</Label>
                         <Textarea value={composeBody} onChange={e => setComposeBody(e.target.value)} placeholder="Type your message here..." className="min-h-[200px] border-2" />
+                    </div>
+
+                    <div className="space-y-3">
+                        <Label className="text-[10px] font-bold uppercase opacity-60">Attachments (Max 1 GB Total)</Label>
+                        <div className="flex items-center gap-4">
+                            <Button variant="outline" className="border-2 border-dashed h-12 w-full font-bold uppercase text-[10px]" asChild>
+                                <label className="cursor-pointer">
+                                    <Paperclip className="mr-2 h-4 w-4" />
+                                    {attachments.length > 0 ? `Add More Files (${attachments.length})` : 'Attach Documents'}
+                                    <input type="file" multiple className="hidden" onChange={handleFileChange} />
+                                </label>
+                            </Button>
+                        </div>
+                        {attachments.length > 0 && (
+                            <div className="bg-muted/30 rounded-xl p-3 space-y-2 border">
+                                {attachments.map((file, i) => (
+                                    <div key={i} className="flex items-center justify-between bg-background p-2 rounded-lg border text-[10px] font-bold">
+                                        <div className="flex items-center gap-2 overflow-hidden">
+                                            <FileText className="h-3.5 w-3.5 text-primary shrink-0" />
+                                            <span className="truncate">{file.name}</span>
+                                            <span className="opacity-40 shrink-0">({(file.size / 1024 / 1024).toFixed(2)} MB)</span>
+                                        </div>
+                                        <Button variant="ghost" size="icon" className="h-6 w-6 text-destructive" onClick={() => removeAttachment(i)}>
+                                            <X className="h-3 w-3" />
+                                        </Button>
+                                    </div>
+                                ))}
+                                <div className="pt-2 border-t flex justify-between items-center px-1">
+                                    <span className="text-[9px] font-black uppercase opacity-60">Total Payload</span>
+                                    <span className={cn("text-[9px] font-black", totalAttachmentSize > MAX_ATTACHMENT_SIZE * 0.9 ? "text-red-500" : "text-primary")}>
+                                        {(totalAttachmentSize / 1024 / 1024).toFixed(2)} MB / 1024 MB
+                                    </span>
+                                </div>
+                            </div>
+                        )}
                     </div>
                 </div>
                 <DialogFooter className="gap-2">

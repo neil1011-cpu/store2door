@@ -44,13 +44,20 @@ export async function testSmtpConnection(config: EmailConfig) {
     }
 }
 
-export async function sendAppEmail(config: EmailConfig, to: string | string[], subject: string, text: string) {
+export async function sendAppEmail(
+    config: EmailConfig, 
+    to: string | string[], 
+    subject: string, 
+    text: string,
+    attachments?: { filename: string; content: Buffer; contentType: string }[]
+) {
     const transporter = await createTransporter(config);
     return transporter.sendMail({
         from: `"${config.fromName || 'FromStore2Door'}" <${config.fromEmail || config.user}>`,
         to: Array.isArray(to) ? config.user : to,
         bcc: Array.isArray(to) ? to : undefined,
         subject,
-        text
+        text,
+        attachments
     });
 }
