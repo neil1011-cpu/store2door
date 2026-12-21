@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Zap, Calculator, Truck, DollarSign, Weight, Info, FileText, Download, MapPin, Copy, CheckCircle2 } from 'lucide-react';
+import { Loader2, Zap, Calculator, Truck, DollarSign, Weight, Info, FileText, Download, MapPin, Copy, CheckCircle2, Trash2, AlertTriangle } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -18,6 +18,17 @@ import { Switch } from '@/components/ui/switch';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Separator } from '@/components/ui/separator';
 import { useAccountProfile } from './layout';
+import { 
+  AlertDialog, 
+  AlertDialogAction, 
+  AlertDialogCancel, 
+  AlertDialogContent, 
+  AlertDialogDescription, 
+  AlertDialogFooter, 
+  AlertDialogHeader, 
+  AlertDialogTitle, 
+  AlertDialogTrigger 
+} from "@/components/ui/alert-dialog";
 
 const getStatusVariant = (status: string | undefined) => {
   const safeStatus = (status || 'Pending').toLowerCase();
@@ -288,9 +299,9 @@ export function PackagesTab({ profileId }: { profileId: string }) {
                   </TableRow>
                 );
               })}
-              {packages.length === 0 && !isLoading && (
+              {packages.length === 0 && !isLoading}$ {
                   <TableRow><TableCell colSpan={4} className="text-center py-20 opacity-30 italic">No package history found.</TableCell></TableRow>
-              )}
+              }
             </TableBody>
           </Table>
         </div>
@@ -398,6 +409,7 @@ export function AccountTab({ details }: { details: UserProfile }) {
     const { totalToBePaid } = useAccountProfile();
     const { toast } = useToast();
     const [isSaving, setIsSaving] = useState(false);
+    const [isDeleting, setIsDeleting] = useState(false);
     const [phone, setPhone] = useState(details.phone || '');
     const [trn, setTrn] = useState(details.trn || '');
 
@@ -414,6 +426,25 @@ export function AccountTab({ details }: { details: UserProfile }) {
         }
     };
 
+    const handleDeleteAccount = async () => {
+        setIsDeleting(true);
+        try {
+            const res = await fetch('/api/auth/delete-account', {
+                method: 'POST'
+            });
+
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.message || 'Identity purge rejected.');
+
+            await supabase.auth.signOut();
+            window.location.href = '/';
+            toast({ title: "Account Purged", description: "Your identity record has been removed." });
+        } catch (err: any) {
+            toast({ title: "Operation Denied", description: err.message, variant: "destructive" });
+            setIsDeleting(false);
+        }
+    };
+
     return (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             <div className="space-y-6">
@@ -426,6 +457,49 @@ export function AccountTab({ details }: { details: UserProfile }) {
                     <CardContent className="pt-6 text-center">
                         <p className="text-4xl font-black italic tracking-tighter text-red-600">JMD ${totalToBePaid.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
                         <p className="text-[9px] font-bold uppercase text-muted-foreground mt-2 italic">Total strictly for items 'Ready for pick up'.</p>
+                    </CardContent>
+                </Card>
+
+                {/* Danger Zone Card */}
+                <Card className="border-2 border-destructive/20 shadow-md rounded-2xl overflow-hidden">
+                    <CardHeader className="bg-destructive/5 pb-4">
+                        <CardTitle className="text-[10px] font-black uppercase tracking-[0.2em] text-destructive flex items-center gap-2">
+                             <AlertTriangle className="h-3 w-3" /> Danger Zone
+                        </CardTitle>
+                    </CardHeader>
+                    <CardContent className="pt-6 space-y-4">
+                        <p className="text-xs text-muted-foreground font-medium leading-relaxed italic">
+                            Deleting your account is permanent. All your transit history, pre-alerts, and local delivery target data will be purged from the universal registry.
+                        </p>
+                        
+                        <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                                <Button variant="destructive" className="w-full h-12 font-black uppercase italic shadow-lg">
+                                    <Trash2 className="mr-2 h-4 w-4" /> Terminate Identity
+                                </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent className="rounded-3xl border-4">
+                                <AlertDialogHeader>
+                                    <AlertDialogTitle className="text-2xl font-black italic uppercase tracking-tighter flex items-center gap-3">
+                                        <AlertTriangle className="h-6 w-6 text-destructive" /> Confirm Termination
+                                    </AlertDialogTitle>
+                                    <AlertDialogDescription className="text-sm font-medium uppercase tracking-widest leading-relaxed">
+                                        This will permanently remove your FSTD Mailbox and all associated data. This action is irreversible and will purge all history.
+                                    </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter className="gap-2">
+                                    <AlertDialogCancel className="font-bold uppercase h-12">Abort</AlertDialogCancel>
+                                    <AlertDialogAction 
+                                        onClick={handleDeleteAccount} 
+                                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90 font-black uppercase h-12 shadow-xl"
+                                        disabled={isDeleting}
+                                    >
+                                        {isDeleting ? <Loader2 className="animate-spin mr-2" /> : <Trash2 className="mr-2 h-4 w-4" />}
+                                        {isDeleting ? "Purging..." : "Confirm Deletion"}
+                                    </AlertDialogAction>
+                                </AlertDialogFooter>
+                            </AlertDialogContent>
+                        </AlertDialog>
                     </CardContent>
                 </Card>
             </div>
