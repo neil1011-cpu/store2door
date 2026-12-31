@@ -44,10 +44,10 @@ export default function HomePage() {
           </div>
           <div className={styles.heroOverlay} />
           <div className={styles.wrap}>
-            <div>
-              <p className={styles.tag}>Shipping to Jamaica from Florida</p>
-              <h1>From the store to your door, <em>hassle free.</em></h1>
-              <p>Sign up for a free USA shipping address, shop any online store, and we will get your packages home by air or sea.</p>
+            <div className="relative z-10">
+              <h1 className="text-[clamp(5rem,18vw,12rem)] font-black italic uppercase tracking-tighter mb-8 leading-[0.8] text-foreground">
+                FSTD
+              </h1>
               <div className={styles.cta}>
                 <Link className={styles.btn} href={SIGNUP_HREF}>Sign up for free</Link>
                 <a className={`${styles.btn} ${styles.btnGhost}`} href="#services">See our services</a>
