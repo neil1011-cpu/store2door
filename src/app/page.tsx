@@ -45,7 +45,7 @@ export default function HomePage() {
           <div className={styles.heroOverlay} />
           <div className={styles.wrap}>
             <div className="relative z-10">
-              <h1 className="text-[clamp(8rem,25vw,20rem)] font-black uppercase tracking-tighter mb-8 leading-[0.8] text-foreground">
+              <h1 className="text-[clamp(12rem,75vw,65rem)] font-black uppercase tracking-tighter mb-12 leading-[0.7] text-foreground select-none pointer-events-none">
                 FSTD
               </h1>
               <div className={styles.cta}>
