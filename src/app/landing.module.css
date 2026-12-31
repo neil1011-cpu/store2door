@@ -157,7 +157,7 @@
 }
 
 .hero h1 {
-  font-size: clamp(2.2rem, 5.6vw, 3.8rem);
+  /* Font size controlled by Tailwind in page.tsx for massive scaling */
   margin: 10px 0 18px;
   text-shadow: 0 1px 12px rgba(255,255,255,0.8);
 }
