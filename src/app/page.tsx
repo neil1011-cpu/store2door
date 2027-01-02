@@ -44,13 +44,14 @@ export default function HomePage() {
           </div>
           <div className={styles.heroOverlay} />
           <div className={styles.wrap}>
-            <TrackingCard />
-            <div className="relative z-10 flex flex-col justify-center">
-              <div className={styles.cta}>
-                <Link className={styles.btn} href={SIGNUP_HREF}>Sign up for free</Link>
-                <a className={`${styles.btn} ${styles.btnGhost}`} href="#services">See our services</a>
-              </div>
+            <div className="flex flex-col gap-10 relative z-10">
+                <TrackingCard />
+                <div className={styles.cta}>
+                    <Link className={styles.btn} href={SIGNUP_HREF}>Sign up for free</Link>
+                    <a className={`${styles.btn} ${styles.btnGhost}`} href="#services">See our services</a>
+                </div>
             </div>
+            <div /> {/* Right side spacer to maintain grid balance */}
           </div>
         </section>
 
