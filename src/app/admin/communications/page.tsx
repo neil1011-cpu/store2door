@@ -422,7 +422,9 @@ ${typeof window !== 'undefined' ? window.location.origin : ''}/account/profile
                                 <TableRow key={email.id} className="hover:bg-primary/5 transition-colors h-20">
                                     <TableCell className="pl-6">
                                         <p className="font-black text-sm uppercase">{email.recipient_name}</p>
-                                        <p className="text-[10px] font-mono opacity-60 uppercase">{email.recipient_email}</p>
+                                        <p className="text-[10px] font-mono opacity-60 uppercase">
+                                            {email.recipient_name === 'All Users' ? 'Universal Dispatch' : email.recipient_email}
+                                        </p>
                                     </TableCell>
                                     <TableCell>
                                         <p className="font-bold text-xs uppercase italic line-clamp-1">{email.subject}</p>
@@ -483,7 +485,9 @@ ${typeof window !== 'undefined' ? window.location.origin : ''}/account/profile
                                 <div className="space-y-1">
                                     <p className="text-[10px] font-black uppercase opacity-40">Recipient</p>
                                     <p className="text-base font-black uppercase text-primary">{viewingEmail?.recipient_name}</p>
-                                    <p className="text-xs font-mono opacity-60 uppercase">{viewingEmail?.recipient_email}</p>
+                                    <p className="text-xs font-mono opacity-60 uppercase">
+                                        {viewingEmail?.recipient_name === 'All Users' ? 'Universal Dispatch' : viewingEmail?.recipient_email}
+                                    </p>
                                 </div>
                                 <div className="sm:text-right space-y-1">
                                     <p className="text-[10px] font-black uppercase opacity-40">Sent Timestamp</p>
