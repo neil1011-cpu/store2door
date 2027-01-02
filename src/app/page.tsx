@@ -32,23 +32,26 @@ export default function HomePage() {
 
       <main>
         <section className={styles.hero}>
+          {/* Background Image Container */}
+          <div className="absolute inset-0 overflow-hidden pointer-events-none">
+            <Image 
+              src="/images/hero.jpg" 
+              alt="Logistics Operations" 
+              fill 
+              priority 
+              sizes="100vw" 
+              className="object-cover opacity-10 grayscale dark:opacity-20" 
+            />
+            <div className="absolute inset-0 bg-gradient-to-b from-background/0 via-background/50 to-background" />
+          </div>
+
           <div className={styles.wrap}>
-            <div className="flex flex-col gap-8 relative z-10">
+            <div className="flex flex-col gap-8 relative z-10 max-w-xl">
                 <TrackingCard />
                 <div className={styles.cta}>
                     <Link className={styles.btn} href={SIGNUP_HREF}>Sign up for free</Link>
                     <a className={`${styles.btn} ${styles.btnGhost}`} href="#services">See our services</a>
                 </div>
-            </div>
-            <div className="relative h-[300px] md:h-[450px] w-full overflow-hidden rounded-[2rem] shadow-2xl border-4 border-muted/20">
-                <Image 
-                  src="/images/hero.jpg" 
-                  alt="Logistics Operations" 
-                  fill 
-                  priority 
-                  sizes="(max-width: 768px) 100vw, 50vw" 
-                  className={styles.heroImg} 
-                />
             </div>
           </div>
         </section>

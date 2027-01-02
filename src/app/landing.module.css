@@ -141,15 +141,18 @@
 }
 
 .hero {
-  padding: 48px 0 64px;
+  position: relative;
+  padding: 72px 0 88px;
   background-color: var(--bg);
+  min-height: 400px;
+  display: flex;
+  align-items: center;
 }
 
 .hero .wrap {
-  display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  gap: 48px;
-  align-items: center;
+  width: 100%;
+  position: relative;
+  z-index: 10;
 }
 
 .cta {
@@ -158,17 +161,9 @@
   flex-wrap: wrap;
 }
 
-.heroImg {
-  object-fit: cover;
-  object-position: center;
-}
-
 @media (max-width: 860px) {
   .hero .wrap, .grid, .three, .fg {
     grid-template-columns: 1fr;
-  }
-  .hero .wrap {
-    gap: 32px;
   }
   .journey {
     grid-template-columns: 1fr;
