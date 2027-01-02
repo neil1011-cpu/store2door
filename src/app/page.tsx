@@ -1,3 +1,4 @@
+
 import Link from 'next/link';
 import Image from 'next/image';
 import styles from './landing.module.css';
@@ -39,12 +40,12 @@ export default function HomePage() {
               fill 
               priority 
               sizes="100vw" 
-              className="object-cover opacity-80 dark:opacity-40" 
-              style={{ objectPosition: '15% center' }}
+              className="object-cover opacity-90 dark:opacity-40" 
+              style={{ objectPosition: '10% center' }}
               data-ai-hint={placeholderImages.homeHero.hint}
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-background/20 to-background" />
-            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background" />
+            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-background/10 to-background/40" />
+            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background/50" />
           </div>
 
           <div className={styles.wrap}>

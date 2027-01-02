@@ -1,8 +1,9 @@
+
 {
   "homeHero": {
-    "src": "https://picsum.photos/seed/rocketship-logistics/1920/1080",
-    "alt": "Modern cargo airplane and shipping warehouse",
-    "hint": "logistics air"
+    "src": "https://picsum.photos/seed/delivery-package/1920/1080",
+    "alt": "Happy customer receiving a package",
+    "hint": "happy customer"
   },
   "serviceAir": {
     "src": "https://picsum.photos/seed/airfreight/800/600",
