@@ -41,15 +41,15 @@ export default function HomePage() {
               priority 
               sizes="100vw" 
               className="object-cover opacity-100 dark:opacity-40" 
-              style={{ objectPosition: '15% center' }}
+              style={{ objectPosition: '30% center' }}
             />
-            {/* Minimal overlay to ensure text/animation remains visible without washing out the image */}
-            <div className="absolute inset-0 bg-background/5" />
+            {/* Gradient overlay to ensure text/buttons remain legible against background */}
+            <div className="absolute inset-0 bg-gradient-to-r from-background via-background/60 to-transparent" />
           </div>
 
           <div className={styles.wrap}>
-            <div className="flex flex-col gap-6 relative z-10 w-full">
-                <div className="flex flex-col items-start gap-6">
+            <div className="flex flex-col gap-8 relative z-10 w-full max-w-lg">
+                <div className="flex flex-col items-start gap-8">
                     <TrackingCard />
                     <div className={styles.cta}>
                         <Link className={styles.btn} href={SIGNUP_HREF}>Sign up for free</Link>
