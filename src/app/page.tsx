@@ -36,21 +36,20 @@ export default function HomePage() {
           <div className="absolute inset-0 overflow-hidden pointer-events-none">
             <Image 
               src={placeholderImages.homeHero.src} 
-              alt="Logistics Operations" 
+              alt={placeholderImages.homeHero.alt} 
               fill 
               priority 
               sizes="100vw" 
-              className="object-cover opacity-90 dark:opacity-40" 
-              style={{ objectPosition: '10% center' }}
-              data-ai-hint={placeholderImages.homeHero.hint}
+              className="object-cover opacity-100 dark:opacity-40" 
+              style={{ objectPosition: '15% center' }}
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-background/10 to-background/40" />
-            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background/50" />
+            {/* Minimal overlay to ensure text/animation remains visible without washing out the image */}
+            <div className="absolute inset-0 bg-background/5" />
           </div>
 
           <div className={styles.wrap}>
-            <div className="flex flex-col gap-8 relative z-10 w-full max-w-lg">
-                <div className="flex flex-col gap-6">
+            <div className="flex flex-col gap-6 relative z-10 w-full">
+                <div className="flex flex-col items-start gap-6">
                     <TrackingCard />
                     <div className={styles.cta}>
                         <Link className={styles.btn} href={SIGNUP_HREF}>Sign up for free</Link>

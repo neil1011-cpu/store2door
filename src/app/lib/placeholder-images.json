@@ -1,9 +1,9 @@
 
 {
   "homeHero": {
-    "src": "https://picsum.photos/seed/delivery-package/1920/1080",
-    "alt": "Happy customer receiving a package",
-    "hint": "happy customer"
+    "src": "/images/hero.jpg",
+    "alt": "FromStore2Door Logistics Hero",
+    "hint": "logistics warehouse"
   },
   "serviceAir": {
     "src": "https://picsum.photos/seed/airfreight/800/600",
