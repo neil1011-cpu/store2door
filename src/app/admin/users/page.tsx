@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
@@ -5,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { PlusCircle, Loader2, UserPlus, ShieldCheck, AlertCircle, MailCheck, Database, ArrowRight, RefreshCcw, Zap, Search, Mail, CheckCircle2, Lock } from 'lucide-react';
+import { PlusCircle, Loader2, UserPlus, ShieldCheck, AlertCircle, MailCheck, Database, ArrowRight, RefreshCcw, Zap, Search, Mail, CheckCircle2, Lock, ArrowLeft } from 'lucide-react';
 import { useSupabase } from '@/components/supabase-provider';
 import Link from 'next/link';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, DialogClose } from '@/components/ui/dialog';
@@ -308,8 +309,8 @@ export default function UsersPage() {
                 <RefreshCcw className={cn("mr-2 h-4 w-4", isLoading && "animate-spin")} /> Sync
             </Button>
             <Button variant="outline" asChild className="font-bold border-2">
-                <Link href="/admin/migration">
-                    <Database className="mr-2 h-4 w-4" /> Migrate
+                <Link href="/admin">
+                    <ArrowLeft className="mr-2 h-4 w-4" /> Dashboard
                 </Link>
             </Button>
             <Dialog open={isAddUserOpen} onOpenChange={setIsAddUserOpen}>

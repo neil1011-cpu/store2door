@@ -24,6 +24,28 @@
     "alt": "Map showing the location of the business",
     "hint": "street map"
   },
+  "landing": {
+    "air": {
+      "src": "https://picsum.photos/seed/air/800/600",
+      "alt": "Air freight plane",
+      "hint": "cargo aircraft"
+    },
+    "sea": {
+      "src": "https://picsum.photos/seed/sea/800/600",
+      "alt": "Cargo ship",
+      "hint": "container ship"
+    },
+    "shop": {
+      "src": "https://picsum.photos/seed/shop/800/600",
+      "alt": "Shopping packages",
+      "hint": "shopping parcel"
+    },
+    "search": {
+      "src": "https://picsum.photos/seed/search/800/600",
+      "alt": "Product searching",
+      "hint": "finding products"
+    }
+  },
   "invoices": {
     "inv1": {
       "src": "https://picsum.photos/seed/inv1/800/1100",

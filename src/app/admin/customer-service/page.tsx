@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -5,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { useSupabase } from '@/components/supabase-provider';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { HeadphonesIcon, Inbox, Truck, Search, Loader2, Clock, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { HeadphonesIcon, Inbox, Truck, Search, Loader2, Clock, AlertTriangle, CheckCircle2, ArrowLeft } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
@@ -50,9 +51,14 @@ export default function CustomerServicePage() {
     return (
         <div className="flex flex-col gap-8 pb-20">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                    <h1 className="text-4xl font-black italic uppercase tracking-tighter text-primary">Service Terminal</h1>
-                    <p className="text-muted-foreground font-bold uppercase tracking-widest text-[10px] mt-1">Customer Support & Operational Queue</p>
+                <div className="flex items-center gap-4">
+                    <Button variant="ghost" size="icon" asChild className="shrink-0">
+                        <Link href="/admin"><ArrowLeft className="h-5 w-5" /></Link>
+                    </Button>
+                    <div>
+                        <h1 className="text-4xl font-black italic uppercase tracking-tighter text-primary">Service Terminal</h1>
+                        <p className="text-muted-foreground font-bold uppercase tracking-widest text-[10px] mt-1">Customer Support & Operational Queue</p>
+                    </div>
                 </div>
                 <div className="relative w-full max-w-md">
                     <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />

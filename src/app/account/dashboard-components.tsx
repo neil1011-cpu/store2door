@@ -382,7 +382,7 @@ export function PreAlertTab({ profileId, mailbox, onSuccess }: { profileId: stri
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                     <Label className="text-[10px] font-bold uppercase opacity-60">Tracking Number</Label>
-                    <Input value={formData.trackingNumber} onChange={e => setFormData({...formData, trackingNumber: e.target.value})} placeholder="e.g. 1Z..." className="font-mono uppercase h-12 border-2" required />
+                    <input value={formData.trackingNumber} onChange={e => setFormData({...formData, trackingNumber: e.target.value})} placeholder="e.g. 1Z..." className="flex h-12 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 font-mono uppercase h-12 border-2" required />
                 </div>
                 <div className="space-y-2">
                     <Label className="text-[10px] font-bold uppercase opacity-60">Contents</Label>
@@ -533,14 +533,16 @@ export function SupportTab() {
                 <p className="text-muted-foreground font-bold uppercase text-[10px] tracking-[0.2em]">Dedicated logistics lifeline.</p>
             </div>
             
-            <div className="p-8 rounded-3xl bg-muted/30 border-2 border-dashed flex flex-col items-center text-center gap-4">
+            <div className="p-8 rounded-3xl bg-muted/30 border-2 border-dashed flex flex-col items-center text-center gap-6">
                 <div className="bg-primary/10 p-4 rounded-2xl">
                     <Mail className="h-10 w-10 text-primary" />
                 </div>
-                <div>
+                <div className="space-y-2">
                     <h3 className="text-xl font-black uppercase italic tracking-tight">Direct Email</h3>
-                    <p className="text-muted-foreground text-sm font-medium mb-4">Official correspondence helpdesk.</p>
-                    <p className="text-2xl font-black text-primary italic tracking-tighter">info@fromstore2door.com</p>
+                    <p className="text-muted-foreground text-sm font-medium">Official correspondence helpdesk.</p>
+                    <div className="bg-background px-6 py-3 rounded-xl border-2 border-primary/20 shadow-sm mt-4">
+                        <p className="text-2xl font-black text-primary italic tracking-tighter">info@fromstore2door.com</p>
+                    </div>
                 </div>
             </div>
 

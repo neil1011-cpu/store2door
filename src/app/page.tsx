@@ -1,8 +1,8 @@
-
 import Link from 'next/link';
 import Image from 'next/image';
 import styles from './landing.module.css';
 import { Header, TrackingCard } from '@/components/landing-client';
+import placeholderImages from '@/lib/placeholder-images.json';
 
 const SIGNIN_HREF = '/signin';
 const SIGNUP_HREF = '/signup';
@@ -32,21 +32,22 @@ export default function HomePage() {
 
       <main>
         <section className={styles.hero}>
-          {/* Background Image Container */}
           <div className="absolute inset-0 overflow-hidden pointer-events-none">
             <Image 
-              src="/images/hero.jpg" 
+              src={placeholderImages.homeHero.src} 
               alt="Logistics Operations" 
               fill 
               priority 
               sizes="100vw" 
-              className="object-cover opacity-10 grayscale dark:opacity-20" 
+              className="object-cover opacity-60 dark:opacity-30" 
+              style={{ objectPosition: '35% center' }}
+              data-ai-hint={placeholderImages.homeHero.hint}
             />
-            <div className="absolute inset-0 bg-gradient-to-b from-background/0 via-background/50 to-background" />
+            <div className="absolute inset-0 bg-gradient-to-b from-background/10 via-background/60 to-background" />
           </div>
 
           <div className={styles.wrap}>
-            <div className="flex flex-col gap-8 relative z-10 max-w-xl">
+            <div className="flex flex-col gap-6 relative z-10 w-full max-w-lg">
                 <TrackingCard />
                 <div className={styles.cta}>
                     <Link className={styles.btn} href={SIGNUP_HREF}>Sign up for free</Link>
@@ -87,22 +88,22 @@ export default function HomePage() {
             </div>
             <div className={styles.grid}>
               <article className={styles.svc}>
-                <Image src="/images/air-freight.jpg" alt="Air Freight" width={500} height={300} loading="lazy" />
+                <Image src={placeholderImages.landing.air.src} alt="Air Freight" width={500} height={300} loading="lazy" data-ai-hint={placeholderImages.landing.air.hint} />
                 <div><small>Weekly shipping</small><h3>Air freight</h3><p>Fast, efficient transit on our regular weekly schedule for your small to medium size packages.</p>
                   <ul><li>Weekly shipping schedule</li><li>Fast and efficient transit</li><li>Ideal for small to medium packages</li></ul></div>
               </article>
               <article className={styles.svc}>
-                <Image src="/images/sea-freight.jpg" alt="Sea Freight" width={500} height={300} loading="lazy" />
+                <Image src={placeholderImages.landing.sea.src} alt="Sea Freight" width={500} height={300} loading="lazy" data-ai-hint={placeholderImages.landing.sea.hint} />
                 <div><small>Commercial and personal</small><h3>Sea freight</h3><p>Courier and logistics solutions by sea, from the store straight to your door.</p>
                   <ul><li>Commercial and personal shipping</li><li>Complete logistics solutions</li><li>Store to door delivery</li></ul></div>
               </article>
               <article className={styles.svc}>
-                <Image src="/images/credit-card-service.jpg" alt="Credit Card Service" width={500} height={300} loading="lazy" />
+                <Image src={placeholderImages.landing.shop.src} alt="Credit Card Service" width={500} height={300} loading="lazy" data-ai-hint={placeholderImages.landing.shop.hint} />
                 <div><small>Shop online anywhere</small><h3>Credit card service</h3><p>No personal credit card needed? Use ours to make your online purchases with ease.</p>
                   <ul><li>No personal credit card needed</li><li>Shop at any online store</li><li>Secure payment handling</li></ul></div>
               </article>
               <article className={styles.svc}>
-                <Image src="/images/product-search.jpg" alt="Search Assistance" width={500} height={300} loading="lazy" />
+                <Image src={placeholderImages.landing.search.src} alt="Search Assistance" width={500} height={300} loading="lazy" data-ai-hint={placeholderImages.landing.search.hint} />
                 <div><small>Best price guarantee</small><h3>Product search assistance</h3><p>We help you find the right product at the right price from top retailers.</p>
                   <ul><li>Expert product research</li><li>Best price comparisons</li><li>Personalized shopping assistance</li></ul></div>
               </article>

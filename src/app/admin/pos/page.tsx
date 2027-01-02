@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
@@ -38,7 +39,8 @@ import {
   ShieldCheck,
   UserCheck,
   DollarSign,
-  Weight
+  Weight,
+  ArrowLeft
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useSupabase } from '@/components/supabase-provider';
@@ -57,6 +59,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
+import Link from 'next/link';
 
 export default function POSPage() {
     const { toast } = useToast();
@@ -114,7 +117,6 @@ export default function POSPage() {
     const refreshUserData = useCallback(async (userId: string) => {
         setIsLoadingInvoices(true);
         try {
-            // STRICT POS FETCH: Only items marked 'Ready for pick up' that are Unpaid
             const { data: shipmentsData, error } = await supabase.from('shipments')
                     .select('*')
                     .eq('profile_id', userId)
@@ -126,14 +128,12 @@ export default function POSPage() {
             
             setUserInvoices(shipmentsData || []);
             
-            // PRE-FILL SAVED DUTIES: Load persisted duty_jmd values into manualDuties state
             const initialDuties: Record<string, number> = {};
             (shipmentsData || []).forEach(s => {
                 if (s.duty_jmd) initialDuties[s.id] = Number(s.duty_jmd);
             });
             setManualDuties(initialDuties);
             
-            // STRICT ACCOUNT STANDING: Includes freight + any pre-calculated duty
             const totalReady = (shipmentsData || []).reduce((sum, inv) => {
                 const freight = Number(inv.total_cost_jmd) || calculateShippingCost(Number(inv.weight_lbs) || 0);
                 const duty = Number(inv.duty_jmd || 0);
@@ -194,7 +194,6 @@ export default function POSPage() {
             const totalToSettle = calculatedSelectedTotal;
             const trackingNumbers = itemsToSnap.map(s => s.tracking_number).filter(Boolean);
 
-            // Update status to Delivered and mark as Paid with pickup timestamp
             const { error: shipError } = await supabase
                 .from('shipments')
                 .update({ 
@@ -314,9 +313,14 @@ export default function POSPage() {
                     <h1 className="text-xl md:text-2xl font-black italic uppercase tracking-tighter text-primary">Station POS</h1>
                     <p className="text-muted-foreground font-bold uppercase tracking-widest text-[9px]">Branch Terminal • Secure Checkout</p>
                 </div>
-                <Button variant="outline" size="sm" onClick={resetPOS} className="font-black uppercase italic border-2 w-full sm:w-auto">
-                    <Trash2 className="mr-2 h-4 w-4" /> Clear Transaction
-                </Button>
+                <div className="flex gap-2 w-full sm:w-auto">
+                    <Button variant="outline" size="sm" onClick={resetPOS} className="font-black uppercase italic border-2 flex-1 sm:flex-initial">
+                        <Trash2 className="mr-2 h-4 w-4" /> Clear Transaction
+                    </Button>
+                    <Button variant="outline" size="sm" asChild className="font-black uppercase italic border-2 flex-1 sm:flex-initial">
+                        <Link href="/admin"><ArrowLeft className="mr-2 h-4 w-4" /> Dashboard</Link>
+                    </Button>
+                </div>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">

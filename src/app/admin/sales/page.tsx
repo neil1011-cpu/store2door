@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -6,8 +7,10 @@ import { useSupabase } from '@/components/supabase-provider';
 import { RevenueBarChart } from '@/components/dashboard-charts';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { DollarSign, Users, Package, TrendingUp, ArrowUpRight, UserCheck } from 'lucide-react';
+import { DollarSign, Users, Package, TrendingUp, ArrowUpRight, UserCheck, ArrowLeft } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 
 export default function SalesDashboardPage() {
     const { supabase } = useSupabase();
@@ -46,7 +49,6 @@ export default function SalesDashboardPage() {
             });
             const registrationTrend = months.map(m => ({ month: m, count: regMap[m] || 0 }));
 
-            // Top Customers (Mock logic based on shipment association)
             const custMap: Record<string, any> = {};
             topCustomers?.forEach(s => {
                 const id = s.profile_id;
@@ -82,9 +84,14 @@ export default function SalesDashboardPage() {
 
     return (
         <div className="flex flex-col gap-8 pb-20">
-            <div>
-                <h1 className="text-4xl font-black italic uppercase tracking-tighter text-primary">Sales Intelligence</h1>
-                <p className="text-muted-foreground font-bold uppercase tracking-widest text-[10px] mt-1">Growth and Performance Metrics</p>
+            <div className="flex items-center justify-between">
+                <div>
+                    <h1 className="text-4xl font-black italic uppercase tracking-tighter text-primary">Sales Intelligence</h1>
+                    <p className="text-muted-foreground font-bold uppercase tracking-widest text-[10px] mt-1">Growth and Performance Metrics</p>
+                </div>
+                <Button variant="outline" asChild className="font-bold border-2">
+                    <Link href="/admin"><ArrowLeft className="mr-2 h-4 w-4" /> Dashboard</Link>
+                </Button>
             </div>
 
             <div className="grid gap-4 md:grid-cols-3">
