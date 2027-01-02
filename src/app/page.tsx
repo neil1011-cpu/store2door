@@ -32,26 +32,24 @@ export default function HomePage() {
 
       <main>
         <section className={styles.hero}>
-          <div className={styles.heroBg}>
-            <Image 
-              src="/images/hero.jpg" 
-              alt="" 
-              fill 
-              priority 
-              sizes="100vw" 
-              className={styles.heroImg} 
-            />
-          </div>
-          <div className={styles.heroOverlay} />
           <div className={styles.wrap}>
-            <div className="flex flex-col gap-10 relative z-10">
+            <div className="flex flex-col gap-8 relative z-10">
                 <TrackingCard />
                 <div className={styles.cta}>
                     <Link className={styles.btn} href={SIGNUP_HREF}>Sign up for free</Link>
                     <a className={`${styles.btn} ${styles.btnGhost}`} href="#services">See our services</a>
                 </div>
             </div>
-            <div /> {/* Right side spacer to maintain grid balance */}
+            <div className="relative h-[300px] md:h-[450px] w-full overflow-hidden rounded-[2rem] shadow-2xl border-4 border-muted/20">
+                <Image 
+                  src="/images/hero.jpg" 
+                  alt="Logistics Operations" 
+                  fill 
+                  priority 
+                  sizes="(max-width: 768px) 100vw, 50vw" 
+                  className={styles.heroImg} 
+                />
+            </div>
           </div>
         </section>
 
