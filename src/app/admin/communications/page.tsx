@@ -9,7 +9,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Loader2, Send, History, PlusCircle, AlertCircle, CheckCircle2, Eye, Mail, User, Trash2, Paperclip, X, FileText } from 'lucide-react';
+import { ArrowLeft, Loader2, Send, History, PlusCircle, AlertCircle, CheckCircle2, Eye, Mail, User, Trash2, Paperclip, X, FileText, ChevronRight, Layout } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { Textarea } from '@/components/ui/textarea';
@@ -33,7 +33,7 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useSupabase } from '@/components/supabase-provider';
-import { cn } from '@/lib/utils';
+import { cn, getSiteOrigin } from '@/lib/utils';
 
 type SentEmail = {
     id: string;
@@ -58,6 +58,7 @@ export default function CommunicationsPage() {
     const [composeBody, setComposeBody] = useState('');
     const [attachments, setAttachments] = useState<File[]>([]);
     const [isComposing, setIsComposing] = useState(false);
+    const [composerMode, setComposerMode] = useState<'edit' | 'preview'>('edit');
     
     const [users, setUsers] = useState<any[]>([]);
     const [sentEmails, setSentEmails] = useState<SentEmail[]>([]);
@@ -178,6 +179,7 @@ export default function CommunicationsPage() {
             setComposeSubject('');
             setComposeBody('');
             setAttachments([]);
+            setComposerMode('edit');
             fetchData(); // Refresh history
         } catch (error: any) {
              toast({ title: 'Dispatch Error', description: error.message, variant: 'destructive' });
@@ -200,6 +202,19 @@ export default function CommunicationsPage() {
         }
     }
 
+  const simulatedComplianceFooter = `
+--------------------------------------------------
+FromStore2Door Global Logistics
+Portmore, St. Catherine, Jamaica
+info@fromstore2door.com | (876) 506-9727
+
+This email is intended for recipient. 
+You are receiving this because you have an active account or inquiry with FromStore2Door.
+
+To unsubscribe or manage your communication preferences, please sign in to your dashboard at: 
+${typeof window !== 'undefined' ? window.location.origin : ''}/account/profile
+`;
+
   if (isLoading) {
     return (
       <div className="flex h-screen items-center justify-center">
@@ -216,86 +231,162 @@ export default function CommunicationsPage() {
           <p className="text-muted-foreground font-medium uppercase tracking-widest text-[10px] mt-1">Official Supabase-powered correspondence center.</p>
         </div>
         <div className="flex items-center gap-2">
-           <Dialog open={isComposeOpen} onOpenChange={setIsComposeOpen}>
+           <Dialog open={isComposeOpen} onOpenChange={(o) => { setIsComposeOpen(o); if(!o) setComposerMode('edit'); }}>
             <DialogTrigger asChild>
                 <Button className="font-black uppercase italic tracking-tight shadow-lg">
                     <PlusCircle className="mr-2 h-4 w-4" /> Compose Message
                 </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-2xl">
-                <DialogHeader>
-                    <DialogTitle className="text-2xl font-black italic uppercase tracking-tighter text-center">New Official Correspondence</DialogTitle>
-                    <DialogDescription className="font-bold text-[10px] uppercase tracking-widest text-center">Dispatch automated or custom logistics updates</DialogDescription>
-                </DialogHeader>
-                <div className="space-y-4 py-4 max-h-[60vh] overflow-y-auto px-1">
-                    <div className="space-y-2">
-                        <Label className="text-[10px] font-bold uppercase opacity-60">Recipient Selection</Label>
-                         <Select value={composeRecipient} onValueChange={setComposeRecipient}>
-                            <SelectTrigger className="h-12 border-2">
-                                <SelectValue placeholder={"Select a customer or group"} />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="all" className="font-bold uppercase text-xs">All Clients ({users.length})</SelectItem>
-                                <SelectItem value="custom" className="font-bold uppercase text-xs">Manual Entry</SelectItem>
-                                {users.map(user => (
-                                    <SelectItem key={user.id} value={user.id} className="font-medium">{user.full_name} ({user.email})</SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                    </div>
-                    {composeRecipient === 'custom' && (
-                      <div className="space-y-2">
-                          <Label className="text-[10px] font-bold uppercase opacity-60">Manual Email</Label>
-                          <Input type="email" value={customEmail} onChange={e => setCustomEmail(e.target.value)} placeholder="target@example.com" className="h-12 border-2" />
-                      </div>
-                    )}
-                     <div className="space-y-2">
-                        <Label className="text-[10px] font-bold uppercase opacity-60">Subject Header</Label>
-                        <Input value={composeSubject} onChange={e => setComposeSubject(e.target.value)} placeholder="e.g. Package Status Update" className="h-12 border-2 font-bold" />
-                    </div>
-                     <div className="space-y-2">
-                        <Label className="text-[10px] font-bold uppercase opacity-60">Message Content</Label>
-                        <Textarea value={composeBody} onChange={e => setComposeBody(e.target.value)} placeholder="Type your message here..." className="min-h-[200px] border-2" />
-                    </div>
-
-                    <div className="space-y-3">
-                        <Label className="text-[10px] font-bold uppercase opacity-60">Attachments (Max 1 GB Total)</Label>
-                        <div className="flex items-center gap-4">
-                            <Button variant="outline" className="border-2 border-dashed h-12 w-full font-bold uppercase text-[10px]" asChild>
-                                <label className="cursor-pointer">
-                                    <Paperclip className="mr-2 h-4 w-4" />
-                                    {attachments.length > 0 ? `Add More Files (${attachments.length})` : 'Attach Documents'}
-                                    <input type="file" multiple className="hidden" onChange={handleFileChange} />
-                                </label>
+            <DialogContent className="sm:max-w-4xl max-h-[90vh] flex flex-col p-0 overflow-hidden border-4 rounded-3xl">
+                <DialogHeader className="p-8 pb-4 bg-muted/10 border-b shrink-0">
+                    <div className="flex items-center justify-between">
+                        <div>
+                            <DialogTitle className="text-2xl font-black italic uppercase tracking-tighter">New Official Correspondence</DialogTitle>
+                            <DialogDescription className="font-bold text-[10px] uppercase tracking-widest">Dispatch automated or custom logistics updates</DialogDescription>
+                        </div>
+                        <div className="flex gap-2">
+                            <Button 
+                                variant={composerMode === 'edit' ? 'secondary' : 'ghost'} 
+                                size="sm" 
+                                onClick={() => setComposerMode('edit')}
+                                className="font-black uppercase text-[10px] h-8"
+                            >
+                                <PlusCircle className="mr-2 h-3.5 w-3.5" /> Edit Mode
+                            </Button>
+                            <Button 
+                                variant={composerMode === 'preview' ? 'secondary' : 'ghost'} 
+                                size="sm" 
+                                onClick={() => setComposerMode('preview')}
+                                className="font-black uppercase text-[10px] h-8"
+                            >
+                                <Layout className="mr-2 h-3.5 w-3.5" /> Preview Message
                             </Button>
                         </div>
-                        {attachments.length > 0 && (
-                            <div className="bg-muted/30 rounded-xl p-3 space-y-2 border">
-                                {attachments.map((file, i) => (
-                                    <div key={i} className="flex items-center justify-between bg-background p-2 rounded-lg border text-[10px] font-bold">
-                                        <div className="flex items-center gap-2 overflow-hidden">
-                                            <FileText className="h-3.5 w-3.5 text-primary shrink-0" />
-                                            <span className="truncate">{file.name}</span>
-                                            <span className="opacity-40 shrink-0">({(file.size / 1024 / 1024).toFixed(2)} MB)</span>
+                    </div>
+                </DialogHeader>
+                
+                <ScrollArea className="flex-1 overflow-y-auto px-8 py-6">
+                    {composerMode === 'edit' ? (
+                        <div className="space-y-4">
+                            <div className="space-y-2">
+                                <Label className="text-[10px] font-bold uppercase opacity-60">Recipient Selection</Label>
+                                <Select value={composeRecipient} onValueChange={setComposeRecipient}>
+                                    <SelectTrigger className="h-12 border-2">
+                                        <SelectValue placeholder={"Select a customer or group"} />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="all" className="font-bold uppercase text-xs">All Clients ({users.length})</SelectItem>
+                                        <SelectItem value="custom" className="font-bold uppercase text-xs">Manual Entry</SelectItem>
+                                        {users.map(user => (
+                                            <SelectItem key={user.id} value={user.id} className="font-medium">{user.full_name} ({user.email})</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            {composeRecipient === 'custom' && (
+                            <div className="space-y-2">
+                                <Label className="text-[10px] font-bold uppercase opacity-60">Manual Email</Label>
+                                <Input type="email" value={customEmail} onChange={e => setCustomEmail(e.target.value)} placeholder="target@example.com" className="h-12 border-2" />
+                            </div>
+                            )}
+                            <div className="space-y-2">
+                                <Label className="text-[10px] font-bold uppercase opacity-60">Subject Header</Label>
+                                <Input value={composeSubject} onChange={e => setComposeSubject(e.target.value)} placeholder="e.g. Package Status Update" className="h-12 border-2 font-bold" />
+                            </div>
+                            <div className="space-y-2">
+                                <Label className="text-[10px] font-bold uppercase opacity-60">Message Content</Label>
+                                <Textarea value={composeBody} onChange={e => setComposeBody(e.target.value)} placeholder="Type your message here..." className="min-h-[250px] border-2 font-sans" />
+                            </div>
+
+                            <div className="space-y-3">
+                                <Label className="text-[10px] font-bold uppercase opacity-60">Attachments (Max 1 GB Total)</Label>
+                                <div className="flex items-center gap-4">
+                                    <Button variant="outline" className="border-2 border-dashed h-12 w-full font-bold uppercase text-[10px]" asChild>
+                                        <label className="cursor-pointer">
+                                            <Paperclip className="mr-2 h-4 w-4" />
+                                            {attachments.length > 0 ? `Add More Files (${attachments.length})` : 'Attach Documents'}
+                                            <input type="file" multiple className="hidden" onChange={handleFileChange} />
+                                        </label>
+                                    </Button>
+                                </div>
+                                {attachments.length > 0 && (
+                                    <div className="bg-muted/30 rounded-xl p-3 space-y-2 border">
+                                        {attachments.map((file, i) => (
+                                            <div key={i} className="flex items-center justify-between bg-background p-2 rounded-lg border text-[10px] font-bold">
+                                                <div className="flex items-center gap-2 overflow-hidden">
+                                                    <FileText className="h-3.5 w-3.5 text-primary shrink-0" />
+                                                    <span className="truncate">{file.name}</span>
+                                                    <span className="opacity-40 shrink-0">({(file.size / 1024 / 1024).toFixed(2)} MB)</span>
+                                                </div>
+                                                <Button variant="ghost" size="icon" className="h-6 w-6 text-destructive" onClick={() => removeAttachment(i)}>
+                                                    <X className="h-3 w-3" />
+                                                </Button>
+                                            </div>
+                                        ))}
+                                        <div className="pt-2 border-t flex justify-between items-center px-1">
+                                            <span className="text-[9px] font-black uppercase opacity-60">Total Payload</span>
+                                            <span className={cn("text-[9px] font-black", totalAttachmentSize > MAX_ATTACHMENT_SIZE * 0.9 ? "text-red-500" : "text-primary")}>
+                                                {(totalAttachmentSize / 1024 / 1024).toFixed(2)} MB / 1024 MB
+                                            </span>
                                         </div>
-                                        <Button variant="ghost" size="icon" className="h-6 w-6 text-destructive" onClick={() => removeAttachment(i)}>
-                                            <X className="h-3 w-3" />
-                                        </Button>
                                     </div>
-                                ))}
-                                <div className="pt-2 border-t flex justify-between items-center px-1">
-                                    <span className="text-[9px] font-black uppercase opacity-60">Total Payload</span>
-                                    <span className={cn("text-[9px] font-black", totalAttachmentSize > MAX_ATTACHMENT_SIZE * 0.9 ? "text-red-500" : "text-primary")}>
-                                        {(totalAttachmentSize / 1024 / 1024).toFixed(2)} MB / 1024 MB
-                                    </span>
+                                )}
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="space-y-6 pb-10">
+                            <Card className="bg-primary/5 border-dashed border-2 p-6 rounded-2xl">
+                                <div className="space-y-3">
+                                    <div className="flex justify-between items-start border-b pb-4 border-primary/10">
+                                        <div className="space-y-1">
+                                            <p className="text-[9px] font-black uppercase opacity-40">Recipient</p>
+                                            <p className="font-bold text-sm uppercase">
+                                                {composeRecipient === 'all' ? 'Universal Dispatch (All Clients)' : (composeRecipient === 'custom' ? customEmail : (users.find(u => u.id === composeRecipient)?.full_name || 'Not selected'))}
+                                            </p>
+                                        </div>
+                                        <div className="text-right space-y-1">
+                                            <p className="text-[9px] font-black uppercase opacity-40">Method</p>
+                                            <Badge variant="outline" className="font-black italic uppercase text-[9px] border-2">SMTP Relay</Badge>
+                                        </div>
+                                    </div>
+                                    <div className="pt-2">
+                                        <p className="text-[9px] font-black uppercase opacity-40 mb-1">Subject Header</p>
+                                        <p className="font-black italic text-lg tracking-tight text-primary uppercase">{composeSubject || '(No Subject)'}</p>
+                                    </div>
+                                </div>
+                            </Card>
+
+                            <div className="space-y-2">
+                                <Label className="text-[10px] font-black uppercase opacity-60 ml-2">Rendered Message Pane</Label>
+                                <div className="bg-white dark:bg-zinc-950 p-8 border-2 rounded-2xl shadow-inner min-h-[400px] font-sans">
+                                    <div className="whitespace-pre-wrap text-sm leading-relaxed text-foreground/90 mb-10">
+                                        {composeBody || '(Empty Body Content)'}
+                                    </div>
+                                    <div className="whitespace-pre-wrap text-[10px] font-mono opacity-40 border-t pt-6 border-dashed">
+                                        {simulatedComplianceFooter}
+                                    </div>
                                 </div>
                             </div>
-                        )}
-                    </div>
-                </div>
-                <DialogFooter className="gap-2">
-                    <DialogClose asChild><Button variant="outline" className="font-bold h-14 uppercase">Cancel</Button></DialogClose>
-                    <Button onClick={handleComposeEmail} disabled={isComposing} className="flex-1 h-14 text-lg font-black uppercase italic shadow-xl">
+
+                            {attachments.length > 0 && (
+                                <div className="space-y-2">
+                                    <Label className="text-[10px] font-black uppercase opacity-60 ml-2">Enclosed Files</Label>
+                                    <div className="flex flex-wrap gap-2">
+                                        {attachments.map((file, i) => (
+                                            <Badge key={i} variant="secondary" className="h-8 gap-2 font-bold px-3">
+                                                <FileText className="h-3.5 w-3.5 opacity-60" /> {file.name}
+                                            </Badge>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    )}
+                </ScrollArea>
+
+                <DialogFooter className="p-8 bg-muted/10 border-t gap-2 shrink-0">
+                    <DialogClose asChild><Button variant="outline" className="font-bold h-14 uppercase px-8">Cancel</Button></DialogClose>
+                    <Button onClick={handleComposeEmail} disabled={isComposing || !composeSubject || !composeBody} className="flex-1 h-14 text-lg font-black uppercase italic shadow-xl">
                         {isComposing ? <Loader2 className="mr-2 h-6 w-6 animate-spin" /> : <Send className="mr-2 h-6 w-6" />}
                         Authorize Dispatch
                     </Button>
@@ -376,45 +467,52 @@ export default function CommunicationsPage() {
             </CardContent>
         </Card>
 
-        {/* Message Preview Dialog */}
+        {/* Message Preview Dialog (History) */}
         <Dialog open={!!viewingEmail} onOpenChange={(open) => !open && setViewingEmail(null)}>
-            <DialogContent className="sm:max-w-3xl max-h-[85vh] flex flex-col">
-                <DialogHeader>
-                    <DialogTitle className="text-2xl font-black italic uppercase tracking-tighter flex items-center gap-3 justify-center">
+            <DialogContent className="sm:max-w-4xl h-[85vh] flex flex-col p-0 overflow-hidden border-4 rounded-3xl">
+                <DialogHeader className="p-8 pb-4 bg-muted/10 border-b shrink-0">
+                    <DialogTitle className="text-3xl font-black italic uppercase tracking-tighter flex items-center gap-3">
                         <Mail className="h-8 w-8 text-primary" /> Correspondence Audit
                     </DialogTitle>
                 </DialogHeader>
-                <div className="flex-1 overflow-hidden py-6 space-y-6">
-                    <Card className="bg-muted/30 border-none shadow-inner rounded-2xl overflow-hidden">
-                        <CardContent className="pt-6 space-y-4">
-                            <div className="flex flex-col sm:flex-row justify-between gap-4">
+                <ScrollArea className="flex-1 overflow-y-auto bg-muted/5 px-8 py-8">
+                    <div className="space-y-8 max-w-3xl mx-auto">
+                        {/* Email Header */}
+                        <div className="space-y-4 border-b-2 border-dashed pb-6">
+                            <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
                                 <div className="space-y-1">
-                                    <Label className="text-[10px] font-black uppercase opacity-60">Recipient</Label>
-                                    <p className="text-sm font-black uppercase">{viewingEmail?.recipient_name}</p>
-                                    <p className="text-[11px] font-mono opacity-60">{viewingEmail?.recipient_email}</p>
+                                    <p className="text-[10px] font-black uppercase opacity-40">Recipient</p>
+                                    <p className="text-base font-black uppercase text-primary">{viewingEmail?.recipient_name}</p>
+                                    <p className="text-xs font-mono opacity-60 uppercase">{viewingEmail?.recipient_email}</p>
                                 </div>
-                                <div className="space-y-1 sm:text-right">
-                                    <Label className="text-[10px] font-black uppercase opacity-60">Sent Date</Label>
-                                    <p className="text-xs font-bold">{viewingEmail?.sent_at ? new Date(viewingEmail.sent_at).toLocaleString() : 'N/A'}</p>
+                                <div className="sm:text-right space-y-1">
+                                    <p className="text-[10px] font-black uppercase opacity-40">Sent Timestamp</p>
+                                    <p className="text-xs font-bold uppercase">{viewingEmail?.sent_at ? new Date(viewingEmail.sent_at).toLocaleString() : 'N/A'}</p>
+                                    <Badge variant="outline" className="mt-1 font-black italic uppercase text-[8px] border-2">{viewingEmail?.status}</Badge>
                                 </div>
                             </div>
-                            <Separator className="opacity-10" />
-                            <div className="space-y-2">
-                                <Label className="text-[10px] font-black uppercase opacity-60">Subject Header</Label>
-                                <div className="p-3 bg-background rounded-xl border font-bold text-sm italic">{viewingEmail?.subject}</div>
+                            <div>
+                                <p className="text-[10px] font-black uppercase opacity-40 mb-1">Subject</p>
+                                <p className="text-xl font-black italic text-primary uppercase tracking-tight">{viewingEmail?.subject}</p>
                             </div>
-                        </CardContent>
-                    </Card>
-                    <div className="space-y-2">
-                        <Label className="text-[10px] font-black uppercase opacity-60 ml-2">Message Body</Label>
-                        <Card className="border-2 shadow-sm rounded-2xl overflow-hidden">
-                            <ScrollArea className="h-[300px] w-full p-6">
-                                <div className="whitespace-pre-wrap font-medium text-sm leading-relaxed text-foreground/80">{viewingEmail?.body_content}</div>
-                            </ScrollArea>
-                        </Card>
+                        </div>
+
+                        {/* Email Body */}
+                        <div className="space-y-4">
+                             <p className="text-[10px] font-black uppercase opacity-40 ml-2 flex items-center gap-2">
+                                <ChevronRight className="h-3 w-3" /> Message Payload
+                            </p>
+                            <Card className="bg-white dark:bg-zinc-950 p-8 border-2 shadow-xl rounded-2xl font-sans min-h-[400px]">
+                                <div className="whitespace-pre-wrap text-sm leading-relaxed text-foreground/90">
+                                    {viewingEmail?.body_content}
+                                </div>
+                            </Card>
+                        </div>
                     </div>
-                </div>
-                <DialogFooter><DialogClose asChild><Button variant="outline" className="w-full h-12 font-black uppercase tracking-widest text-[11px] border-2">Close View</Button></DialogClose></DialogFooter>
+                </ScrollArea>
+                <DialogFooter className="p-6 bg-muted/10 border-t shrink-0">
+                    <DialogClose asChild><Button variant="outline" className="w-full h-12 font-black uppercase italic border-2 rounded-xl">Close Audit View</Button></DialogClose>
+                </DialogFooter>
             </DialogContent>
         </Dialog>
     </div>
