@@ -39,19 +39,22 @@ export default function HomePage() {
               fill 
               priority 
               sizes="100vw" 
-              className="object-cover opacity-60 dark:opacity-30" 
-              style={{ objectPosition: '35% center' }}
+              className="object-cover opacity-80 dark:opacity-40" 
+              style={{ objectPosition: '15% center' }}
               data-ai-hint={placeholderImages.homeHero.hint}
             />
-            <div className="absolute inset-0 bg-gradient-to-b from-background/10 via-background/60 to-background" />
+            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-background/20 to-background" />
+            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background" />
           </div>
 
           <div className={styles.wrap}>
-            <div className="flex flex-col gap-6 relative z-10 w-full max-w-lg">
-                <TrackingCard />
-                <div className={styles.cta}>
-                    <Link className={styles.btn} href={SIGNUP_HREF}>Sign up for free</Link>
-                    <a className={`${styles.btn} ${styles.btnGhost}`} href="#services">See our services</a>
+            <div className="flex flex-col gap-8 relative z-10 w-full max-w-lg">
+                <div className="flex flex-col gap-6">
+                    <TrackingCard />
+                    <div className={styles.cta}>
+                        <Link className={styles.btn} href={SIGNUP_HREF}>Sign up for free</Link>
+                        <a className={`${styles.btn} ${styles.btnGhost}`} href="#services">See our services</a>
+                    </div>
                 </div>
             </div>
           </div>

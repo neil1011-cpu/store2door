@@ -141,7 +141,7 @@
 
 .hero {
   position: relative;
-  padding: 48px 0 64px;
+  padding: 80px 0 100px;
   background-color: var(--bg);
   min-height: 450px;
   display: flex;
@@ -210,7 +210,7 @@
   padding: 24px;
   box-shadow: 0 24px 60px rgba(0, 100, 110, .18);
   overflow: visible;
-  max-width: 420px;
+  max-width: 380px;
 }
 
 .route {
