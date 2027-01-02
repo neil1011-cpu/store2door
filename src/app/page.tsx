@@ -44,16 +44,13 @@ export default function HomePage() {
           </div>
           <div className={styles.heroOverlay} />
           <div className={styles.wrap}>
+            <TrackingCard />
             <div className="relative z-10 flex flex-col justify-center">
-              <h1 className="text-8xl md:text-9xl lg:text-[14rem] font-black uppercase tracking-tighter leading-none text-foreground mb-8">
-                FSTD
-              </h1>
               <div className={styles.cta}>
                 <Link className={styles.btn} href={SIGNUP_HREF}>Sign up for free</Link>
                 <a className={`${styles.btn} ${styles.btnGhost}`} href="#services">See our services</a>
               </div>
             </div>
-            <TrackingCard />
           </div>
         </section>
 

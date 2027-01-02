@@ -13,7 +13,8 @@ import {
     ShieldCheck, 
     MapPin,
     Loader2,
-    ArrowRight
+    ArrowRight,
+    Mail
 } from 'lucide-react';
 import { DashboardTab, WarehouseAddressCard } from './dashboard-components';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
@@ -143,12 +144,23 @@ export default function AccountPage() {
                             <p className="text-xs font-medium leading-relaxed opacity-60 italic">
                                 Need assistance with tracking, customs, or delivery? Our worldwide helpdesk is standing by.
                             </p>
+                            
+                            <div className="pt-4 border-t border-white/10 space-y-3">
+                                <div className="flex items-center gap-3 bg-white/5 p-3 rounded-xl">
+                                    <Mail className="h-4 w-4 text-primary" />
+                                    <div>
+                                        <p className="text-[8px] font-black uppercase text-zinc-500">Email Helpdesk</p>
+                                        <p className="text-xs font-bold text-white">info@fromstore2door.com</p>
+                                    </div>
+                                </div>
+                            </div>
+
                             <div className="grid gap-3">
                                 <Button className="w-full h-12 bg-indigo-600 hover:bg-indigo-500 font-black uppercase italic shadow-xl text-white border-none" asChild>
                                     <Link href="https://wa.me/18765069727" target="_blank">WhatsApp Command</Link>
                                 </Button>
                                 <Button variant="outline" className="w-full h-12 border-white/20 hover:bg-white/10 font-black uppercase italic text-white rounded-xl shadow-lg" asChild>
-                                    <Link href="/account/support">Email Helpdesk</Link>
+                                    <Link href="/account/support">Support Center</Link>
                                 </Button>
                             </div>
                         </CardContent>

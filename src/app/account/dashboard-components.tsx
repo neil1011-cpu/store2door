@@ -1,10 +1,11 @@
+
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Zap, Calculator, Truck, DollarSign, Weight, Info, FileText, Download, MapPin, Copy, CheckCircle2, Trash2, AlertTriangle } from 'lucide-react';
+import { Loader2, Zap, Calculator, Truck, DollarSign, Weight, Info, FileText, Download, MapPin, Copy, CheckCircle2, Trash2, AlertTriangle, Mail } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -299,9 +300,9 @@ export function PackagesTab({ profileId }: { profileId: string }) {
                   </TableRow>
                 );
               })}
-              {packages.length === 0 && !isLoading}$ {
+              {packages.length === 0 && !isLoading && (
                   <TableRow><TableCell colSpan={4} className="text-center py-20 opacity-30 italic">No package history found.</TableCell></TableRow>
-              }
+              )}
             </TableBody>
           </Table>
         </div>
@@ -526,17 +527,29 @@ export function AccountTab({ details }: { details: UserProfile }) {
 
 export function SupportTab() {
     return (
-        <div className="max-w-2xl auto py-10 space-y-8">
+        <div className="max-w-2xl mx-auto py-10 space-y-8">
             <div className="text-center space-y-4">
                 <h2 className="text-4xl font-black italic uppercase tracking-tighter text-foreground">Worldwide Support</h2>
                 <p className="text-muted-foreground font-bold uppercase text-[10px] tracking-[0.2em]">Dedicated logistics lifeline.</p>
             </div>
+            
+            <div className="p-8 rounded-3xl bg-muted/30 border-2 border-dashed flex flex-col items-center text-center gap-4">
+                <div className="bg-primary/10 p-4 rounded-2xl">
+                    <Mail className="h-10 w-10 text-primary" />
+                </div>
+                <div>
+                    <h3 className="text-xl font-black uppercase italic tracking-tight">Direct Email</h3>
+                    <p className="text-muted-foreground text-sm font-medium mb-4">Official correspondence helpdesk.</p>
+                    <p className="text-2xl font-black text-primary italic tracking-tighter">info@fromstore2door.com</p>
+                </div>
+            </div>
+
             <div className="grid gap-4">
                 <Button variant="outline" className="h-20 text-lg font-black uppercase italic border-2 shadow-sm" asChild>
                     <Link href="https://wa.me/18765069727" target="_blank">WhatsApp Hub</Link>
                 </Button>
                 <Button variant="outline" className="h-20 text-lg font-black uppercase italic border-2 shadow-sm" asChild>
-                    <Link href="mailto:info@fromstore2door.com">Email Helpdesk</Link>
+                    <Link href="mailto:info@fromstore2door.com">Send Email Now</Link>
                 </Button>
             </div>
         </div>
